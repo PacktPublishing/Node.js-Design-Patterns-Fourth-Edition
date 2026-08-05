@@ -44,6 +44,18 @@ export class OnlineState {
   }
 
   activate() {
+    this.failsafeSocket.socket.once('error', err => {
+      console.error('Connection lost:', err.message)
+      this.failsafeSocket.socket.destroy()
+      this.failsafeSocket.socket = null
+    })
+
+    this.failsafeSocket.socket.once('close', () => {
+      console.log('Connection closed')
+      this.failsafeSocket.socket = null
+      this.failsafeSocket.changeState('offline')
+    })
+
     this._tryFlush()
   }
 }
